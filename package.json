@@ -1,0 +1,30 @@
+{
+  "name": "braves-studio",
+  "version": "1.1.0",
+  "description": "Zero-dependency local visual editor for HyperFrames video, carousel, and cover projects.",
+  "type": "module",
+  "bin": {
+    "braves-studio": "./server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "keywords": [
+    "hyperframes",
+    "video-editor",
+    "motion-graphics",
+    "reels",
+    "carousels",
+    "gsap",
+    "ai-agents",
+    "braveslab"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Carlos-Vera/braves-studio.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>BravesLab · HyperFrames Visual Studio</title>
+  <link rel="icon" href="/assets/braves-favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/braves-icon.png" />
+  <link rel="stylesheet" href="/studio.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-left">
+      <img class="brand-logo" src="/assets/braves-studio.png" alt="Braves Studio" width="78" height="28" />
+      <div class="tb-selectors" role="group" aria-label="Proyecto y formato">
+        <label class="visually-hidden" for="project-select">Proyecto HyperFrames</label>
+        <select id="project-select" class="tb-select tb-project-select" title="Cambiar proyecto"></select>
+        <label class="visually-hidden" for="canvas-size-select">Formato del lienzo</label>
+        <select id="canvas-size-select" class="tb-select tb-size-select" title="Cambiar dimensiones del lienzo (Reels, carruseles, portadas, 1:1, 16:9)">
+          <option value="project">Proyecto</option>
+          <option value="1080x1920">9:16 · 1080×1920</option>
+          <option value="1080x1350">4:5 · 1080×1350</option>
+          <option value="1080x1080">1:1 · 1080×1080</option>
+          <option value="1200x630">OG · 1200×630</option>
+          <option value="1920x1080">16:9 · 1920×1080</option>
+          <option value="custom">Personalizado…</option>
+        </select>
+      </div>
+      <span id="scene-badge" class="badge" title="Escena activa"></span>
+    </div>
+
+    <div class="tb-center" role="toolbar" aria-label="Herramientas del lienzo">
+      <div class="tb-group" role="group" aria-label="Guías y vista">
+        <button type="button" id="btn-snap" class="tb-btn tb-icon-btn" aria-pressed="true" aria-label="Guías automáticas" title="Guías automáticas y ajuste magnético (mantén Alt para mover libre)">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v6a5 5 0 0 0 10 0V4"/><path d="M5 7h3M12 7h3"/></svg>
+          <span class="tb-lbl-wide">Guías</span>
+        </button>
+        <button type="button" id="btn-guides" class="tb-btn tb-icon-btn" aria-pressed="true" aria-label="Zona segura Instagram" title="Mostrar zona segura Instagram Reels">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M4 6h12M4 14h12"/></svg>
+          <span class="tb-lbl-wide">Zona IG</span>
+        </button>
+        <button type="button" id="btn-reload" class="tb-btn tb-icon-btn" aria-label="Recargar desde disco" title="Recargar canvas desde disco">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.5 3.5v3.5H13"/></svg>
+        </button>
+      </div>
+
+      <div class="tb-group" role="group" aria-label="Historial">
+        <button type="button" id="btn-undo" class="tb-btn tb-icon-btn" disabled aria-label="Deshacer" title="Deshacer (Cmd/Ctrl+Z)">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 6.5 3.5 10l4 3.5"/><path d="M4 10h8a4.5 4.5 0 1 1 0 9H9"/></svg>
+        </button>
+        <button type="button" id="btn-redo" class="tb-btn tb-icon-btn" disabled aria-label="Rehacer" title="Rehacer (Cmd/Ctrl+Shift+Z)">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.5 6.5 4 3.5-4 3.5"/><path d="M16 10H8a4.5 4.5 0 1 0 0 9h3"/></svg>
+        </button>
+      </div>
+
+      <button type="button" id="btn-reset-all" class="tb-btn tb-icon-btn tb-danger" aria-label="Limpiar todos los overrides" title="Limpiar todos los overrides">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5h13M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M6 5.5l.8 10.5a1 1 0 0 0 1 .9h4.4a1 1 0 0 0 1-.9L14 5.5"/></svg>
+      </button>
+    </div>
+
+    <div class="tb-right">
+      <button type="button" id="btn-export-img" class="tb-btn tb-with-icon" title="Exportar este fotograma como imagen PNG o JPG (portadas, carruseles, miniaturas)">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.2"/><path d="m17 13-3.5-3.5L8 15"/></svg>
+        <span>Exportar</span>
+      </button>
+      <button type="button" id="btn-toggle-chat" class="tb-btn tb-with-icon" aria-pressed="true" title="Mostrar u ocultar el panel de Chat IA externo">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-3.5 3v-3H6.5A2.5 2.5 0 0 1 4 10.5v-5Z"/></svg>
+        <span class="tb-lbl-md">IA</span>
+      </button>
+      <span id="save-status" class="save-status" title="Sincronizado"><span class="save-dot" aria-hidden="true"></span><span class="save-text">Sincronizado</span></span>
+      <button type="button" id="btn-save" class="tb-btn tb-primary tb-with-icon" title="Guardar overrides (Cmd+S)">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6"/></svg>
+        <span>Guardar</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL IZQUIERDO: INSPECTOR + ESCENAS + SUBTITULOS -->
+    <aside class="panel panel-left" aria-label="Inspector y capas">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="inspector" role="tab" aria-selected="true">Inspector</button>
+        <button type="button" class="tab" data-tab="layers" role="tab" aria-selected="false">Capas</button>
+        <button type="button" class="tab" data-tab="scenes" role="tab" aria-selected="false">Escenas</button>
+        <button type="button" class="tab" data-tab="captions" role="tab" aria-selected="false">Subtítulos</button>
+      </div>
+
+      <!-- TAB INSPECTOR -->
+      <section id="tab-inspector" class="tab-body active">
+        <div id="empty-selection" class="empty-state">
+          <p class="empty-title">Haz clic en cualquier elemento del video</p>
+          <p class="empty-sub">Puedes seleccionar textos, palabras de subtítulos, filas de lettering, chips, logos o renders 3D, arrastrarlos en pantalla y editar su estilo aquí.</p>
+          <ul class="tips-list">
+            <li><strong>Arrastrar elemento:</strong> mueve textos, tarjetas, logos y renders</li>
+            <li><strong>Arrastrar recuadro:</strong> desde fuera del lienzo o espacio vacío selecciona varios a la vez</li>
+            <li><strong>Shift + Clic / Recuadro:</strong> añade o quita elementos de la selección</li>
+            <li><strong>Flechas:</strong> ajuste fino 1px (<code>Shift</code> = 10px)</li>
+            <li><strong>Ctrl/Cmd + Z:</strong> deshacer · <strong>Cmd + S:</strong> guardar</li>
+          </ul>
+        </div>
+
+        <div id="inspector-form" class="inspector-form" hidden>
+          <div class="sel-header">
+            <div>
+              <div id="sel-selector" class="sel-selector">#elemento</div>
+              <div id="sel-meta" class="sel-meta">escena · tipo</div>
+            </div>
+            <button type="button" id="btn-select-parent" class="mini-btn" title="Seleccionar contenedor padre">Subir nivel</button>
+          </div>
+
+          <!-- Texto -->
+          <div id="sec-text" class="field-group">
+            <label class="field-label" for="inp-text">Texto</label>
+            <textarea id="inp-text" rows="2" class="text-input"></textarea>
+            <div class="preset-row">
+              <button type="button" id="btn-preset-light" class="mini-btn">Blanco Light</button>
+              <button type="button" id="btn-preset-teal" class="mini-btn mini-teal">Teal Bold</button>
+              <button type="button" id="btn-preset-whitebold" class="mini-btn">Blanco Bold</button>
+              <button type="button" id="btn-detach-word" class="mini-btn" hidden title="Desvincular esta palabra de su fila para moverla sola">Desvincular</button>
+            </div>
+          </div>
+
+          <!-- Tipografia -->
+          <div id="sec-typo" class="field-group">
+            <div class="group-title">Tipografía</div>
+            <div class="grid-2">
+              <label class="field">
+                <span>Fuente</span>
+                <select id="inp-font-family" class="ctrl">
+                  <option value="">Original</option>
+                  <option value='"Inter", -apple-system, BlinkMacSystemFont, sans-serif'>Inter / Sans</option>
+                  <option value='"Playfair Display", Georgia, serif'>Playfair Serif</option>
+                  <option value='"JetBrains Mono", ui-monospace, Menlo, monospace'>Mono</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Peso</span>
+                <select id="inp-font-weight" class="ctrl">
+                  <option value="">Original</option>
+                  <option value="200">200 · Light</option>
+                  <option value="300">300 · Book</option>
+                  <option value="400">400 · Regular</option>
+                  <option value="500">500 · Medium</option>
+                  <option value="600">600 · SemiBold</option>
+                  <option value="700">700 · Bold</option>
+                  <option value="800">800 · ExtraBold</option>
+                  <option value="900">900 · Black</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label for="inp-font-size">Tamaño (px)</label>
+                <input id="inp-font-size-num" type="number" min="16" max="260" step="1" class="num-input" />
+              </div>
+              <input id="inp-font-size" type="range" min="16" max="200" step="1" class="range-input" />
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Interlineado</span>
+                <input id="inp-line-height" type="number" min="0.7" max="2.2" step="0.02" class="ctrl" placeholder="0.98" />
+              </label>
+              <label class="field">
+                <span>Estilo</span>
+                <select id="inp-font-style" class="ctrl">
+                  <option value="">Normal</option>
+                  <option value="normal">Recta</option>
+                  <option value="italic">Cursiva</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field">
+              <span>Color de texto</span>
+              <div class="color-row">
+                <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff" title="Blanco marca (#ffffff)" aria-label="Blanco"></button>
+                <button type="button" class="swatch" data-color="#01b7af" style="background:#01b7af" title="Teal marca (#01b7af)" aria-label="Teal marca"></button>
+                <button type="button" class="swatch" data-color="#ef4444" style="background:#ef4444" title="Rojo alerta (#ef4444)" aria-label="Rojo alerta"></button>
+                <button type="button" class="swatch" data-color="#94a3b8" style="background:#94a3b8" title="Gris secundario (#94a3b8)" aria-label="Gris"></button>
+                <button type="button" class="swatch" data-color="#0a0a0a" style="background:#0a0a0a" title="Negro (#0a0a0a)" aria-label="Negro"></button>
+                <input id="inp-color" type="color" class="color-picker" value="#ffffff" aria-label="Color personalizado" />
+              </div>
+            </div>
+
+            <div id="field-align" class="field">
+              <span>Alineación</span>
+              <div class="seg-row" role="toolbar" focusgroup="toolbar wrap" aria-label="Alineación de texto">
+                <button type="button" class="seg-btn icon-btn" data-align="left" aria-pressed="false" aria-label="Alinear a la izquierda" title="Alinear a la izquierda">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="3.5" x2="14" y2="3.5"/><line x1="2" y1="7" x2="10" y2="7"/><line x1="2" y1="10.5" x2="13" y2="10.5"/><line x1="2" y1="14" x2="8.5" y2="14"/></svg>
+                </button>
+                <button type="button" class="seg-btn icon-btn" data-align="center" aria-pressed="false" aria-label="Alinear al centro" title="Alinear al centro">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="3.5" x2="14" y2="3.5"/><line x1="4" y1="7" x2="12" y2="7"/><line x1="2.5" y1="10.5" x2="13.5" y2="10.5"/><line x1="5" y1="14" x2="11" y2="14"/></svg>
+                </button>
+                <button type="button" class="seg-btn icon-btn" data-align="right" aria-pressed="false" aria-label="Alinear a la derecha" title="Alinear a la derecha">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="3.5" x2="14" y2="3.5"/><line x1="6" y1="7" x2="14" y2="7"/><line x1="3" y1="10.5" x2="14" y2="10.5"/><line x1="7.5" y1="14" x2="14" y2="14"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ubicacion y escala -->
+          <div class="field-group">
+            <div class="group-title">Ubicación y Escala</div>
+            <div id="pos-abs-grid" class="grid-2">
+              <label class="field">
+                <span>Left (px)</span>
+                <input id="inp-left" type="number" step="2" class="ctrl" />
+              </label>
+              <label class="field">
+                <span>Top (px)</span>
+                <input id="inp-top" type="number" step="2" class="ctrl" />
+              </label>
+            </div>
+            <div id="pos-margin-grid" class="grid-3" hidden>
+              <label class="field">
+                <span>Marg. Izq</span>
+                <input id="inp-ml" type="number" step="2" class="ctrl" />
+              </label>
+              <label class="field">
+                <span>Marg. Der</span>
+                <input id="inp-mr" type="number" step="2" class="ctrl" />
+              </label>
+              <label class="field">
+                <span>Marg. Sup</span>
+                <input id="inp-mt" type="number" step="2" class="ctrl" />
+              </label>
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label for="inp-zoom">Escala (%)</label>
+                <span id="zoom-val" class="mono-val">100%</span>
+              </div>
+              <input id="inp-zoom" type="range" min="20" max="260" step="2" value="100" class="range-input" />
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label for="inp-rotate">Rotación (°)</label>
+                <input id="inp-rotate-num" type="number" min="-180" max="180" step="1" value="0" class="num-input" />
+              </div>
+              <input id="inp-rotate" type="range" min="-180" max="180" step="1" value="0" class="range-input" />
+              <div class="preset-row">
+                <button type="button" class="mini-btn" data-rot-delta="-15">-15°</button>
+                <button type="button" class="mini-btn" data-rot-delta="-5">-5°</button>
+                <button type="button" id="btn-rot-reset" class="mini-btn">0°</button>
+                <button type="button" class="mini-btn" data-rot-delta="5">+5°</button>
+                <button type="button" class="mini-btn" data-rot-delta="15">+15°</button>
+              </div>
+            </div>
+
+            <div class="nudge-row" role="toolbar" focusgroup="toolbar wrap" aria-label="Mover y centrar en el lienzo">
+              <div class="tb-inline-group" role="group" aria-label="Desplazar 10 píxeles">
+                <button type="button" class="mini-btn icon-btn" data-nudge="-10,0" aria-label="Mover izquierda 10px" title="Mover izquierda 10px">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 3.5L6 8l4.5 4.5"/></svg>
+                </button>
+                <button type="button" class="mini-btn icon-btn" data-nudge="0,-10" aria-label="Mover arriba 10px" title="Mover arriba 10px">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L8 6l4.5 4.5"/></svg>
+                </button>
+                <button type="button" class="mini-btn icon-btn" data-nudge="0,10" aria-label="Mover abajo 10px" title="Mover abajo 10px">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6L8 10.5 12.5 6"/></svg>
+                </button>
+                <button type="button" class="mini-btn icon-btn" data-nudge="10,0" aria-label="Mover derecha 10px" title="Mover derecha 10px">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+                </button>
+              </div>
+              <span class="mini-sep" role="separator" aria-orientation="vertical"></span>
+              <div class="tb-inline-group" role="group" aria-label="Centrar elemento">
+                <button type="button" id="btn-center-h" class="mini-btn icon-btn" aria-label="Centrar horizontalmente" title="Centrar horizontalmente">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                    <line x1="8" y1="1.5" x2="8" y2="14.5" stroke-dasharray="2 2"/>
+                    <rect x="3" y="4" width="10" height="3" rx="1" fill="currentColor" stroke="none"/>
+                    <rect x="4.5" y="9" width="7" height="3" rx="1" fill="currentColor" stroke="none"/>
+                  </svg>
+                </button>
+                <button type="button" id="btn-center-v" class="mini-btn icon-btn" aria-label="Centrar verticalmente" title="Centrar verticalmente">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                    <line x1="1.5" y1="8" x2="14.5" y2="8" stroke-dasharray="2 2"/>
+                    <rect x="4" y="3" width="3" height="10" rx="1" fill="currentColor" stroke="none"/>
+                    <rect x="9" y="4.5" width="3" height="7" rx="1" fill="currentColor" stroke="none"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-footer">
+            <button type="button" id="btn-toggle-hide" class="mini-btn">Ocultar</button>
+            <button type="button" id="btn-delete-el" class="mini-btn tb-danger" title="Eliminar elemento (tecla Delete / Backspace · Ctrl+Z para deshacer)">Eliminar (Del)</button>
+            <button type="button" id="btn-reset-el" class="mini-btn">Restablecer</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB CAPAS -->
+      <section id="tab-layers" class="tab-body">
+        <div class="layers-tools">
+          <label class="visually-hidden" for="layers-search">Filtrar capas</label>
+          <input id="layers-search" type="search" class="ctrl search-input" placeholder="Buscar capa o texto..." />
+          <label class="check-row" for="layers-show-hidden">
+            <input id="layers-show-hidden" type="checkbox" />
+            <span>Ver también ocultas en este segundo</span>
+          </label>
+          <div class="layers-actions">
+            <button type="button" id="btn-layer-edit" class="mini-btn mini-teal" disabled title="Abrir selección en Inspector">Editar</button>
+            <button type="button" id="btn-layer-copy" class="mini-btn" disabled title="Copiar estilos de la capa seleccionada">Copiar estilo</button>
+            <button type="button" id="btn-layer-paste" class="mini-btn" disabled title="Pegar estilos a las capas seleccionadas">Pegar</button>
+            <button type="button" id="btn-layer-zup" class="mini-btn" disabled title="Subir capa una posición delante">▲ Subir</button>
+            <button type="button" id="btn-layer-zdn" class="mini-btn" disabled title="Bajar capa una posición detrás">▼ Bajar</button>
+            <button type="button" id="btn-layer-del" class="mini-btn tb-danger" disabled title="Eliminar capas seleccionadas (Del)">Eliminar</button>
+          </div>
+          <div class="layers-hint">Arrastra ⋮⋮ para reordenar capas (Alt+↑/↓) · Shift/Cmd + Clic para selección múltiple</div>
+        </div>
+        <div id="layers-list" class="item-list"></div>
+      </section>
+
+      <!-- TAB ESCENAS -->
+      <section id="tab-scenes" class="tab-body">
+        <div id="scenes-list" class="item-list"></div>
+      </section>
+
+      <!-- TAB SUBTITULOS -->
+      <section id="tab-captions" class="tab-body">
+        <label class="visually-hidden" for="cap-search">Filtrar subtítulos</label>
+        <input id="cap-search" type="search" class="ctrl search-input" placeholder="Buscar palabra en subtítulos..." />
+        <div id="captions-list" class="item-list"></div>
+      </section>
+    </aside>
+
+    <div id="resizer-left" class="resizer" role="separator" aria-orientation="vertical" aria-label="Redimensionar panel izquierdo (arrastra o usa flechas)" tabindex="0" title="Arrastra para cambiar ancho · Doble clic para restablecer"></div>
+
+    <!-- CENTRO: CANVAS 1080x1920 + TIMELINE -->
+    <section class="stage-area" aria-label="Lienzo de video">
+      <div id="canvas-viewport" class="canvas-viewport">
+        <div id="canvas-frame" class="canvas-frame">
+          <iframe id="player-iframe" src="/project/player.html" title="Reproductor interactivo HyperFrames"></iframe>
+        </div>
+        <div id="canvas-marquee" class="canvas-marquee" hidden aria-hidden="true"></div>
+      </div>
+
+      <div class="transport">
+        <div class="transport-row">
+          <div class="transport-btns">
+            <button type="button" id="btn-play" class="play-btn" aria-label="Reproducir o pausar">▶</button>
+            <button type="button" id="btn-step-back" class="mini-btn" title="-0.1s">-0.1s</button>
+            <button type="button" id="btn-step-fwd" class="mini-btn" title="+0.1s">+0.1s</button>
+            <button type="button" id="btn-mute" class="mini-btn" aria-pressed="false" title="Silenciar audio">Audio</button>
+          </div>
+          <div class="time-readout">
+            <span id="time-cur">00:00.00</span>
+            <span class="time-sep">/</span>
+            <span id="time-dur">00:00.00</span>
+          </div>
+        </div>
+        <div class="timeline-wrap">
+          <label class="visually-hidden" for="timeline-scrubber">Línea de tiempo</label>
+          <input id="timeline-scrubber" type="range" min="0" max="100" step="0.02" value="0" class="timeline-scrubber" />
+          <div class="scene-track">
+            <div id="scene-markers" class="scene-markers" role="group" aria-label="Escenas en la línea de tiempo"></div>
+            <div id="timeline-playhead" class="timeline-playhead" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="resizer-right" class="resizer" role="separator" aria-orientation="vertical" aria-label="Redimensionar panel derecho (arrastra o usa flechas)" tabindex="0" title="Arrastra para cambiar ancho · Doble clic para restablecer"></div>
+
+    <!-- PANEL DERECHO: CHAT IA MULTI-MODELO -->
+    <aside class="panel panel-right" aria-label="Asistente IA">
+      <div class="chat-header">
+        <div class="chat-title-row">
+          <span class="chat-title">Agente IA en vivo</span>
+          <button type="button" id="btn-copy-ctx" class="mini-btn" title="Copiar contexto exacto para pegar en Antigravity">Copiar contexto</button>
+        </div>
+        <div class="model-pickers">
+          <label class="visually-hidden" for="engine-select">Motor IA</label>
+          <select id="engine-select" class="ctrl"></select>
+          <label class="visually-hidden" for="model-select">Modelo IA</label>
+          <select id="model-select" class="ctrl"></select>
+        </div>
+        <div id="live-ctx-pill" class="ctx-pill">Sin elemento seleccionado · 0.00s</div>
+      </div>
+
+      <div id="chat-messages" class="chat-messages">
+        <div class="msg msg-assistant">
+          Hola. Selecciona cualquier elemento en el video para editarlo tú mismo a la izquierda, o escribe aquí qué cambio estructural quieres que haga el modelo (se recarga el canvas automáticamente en el mismo segundo).
+        </div>
+      </div>
+
+      <form id="chat-form" class="chat-form">
+        <label class="visually-hidden" for="chat-input">Mensaje para el modelo IA</label>
+        <textarea
+          id="chat-input"
+          class="chat-input"
+          rows="3"
+          placeholder="Ej: cambia este titular a dos líneas o haz la animación de entrada más rápida..."
+        ></textarea>
+        <div class="chat-form-footer">
+          <span class="chat-hint">Enter envía · Shift+Enter nueva línea</span>
+          <button type="submit" id="chat-send" class="tb-btn tb-primary">Enviar</button>
+        </div>
+      </form>
+    </aside>
+  </main>
+
+  <dialog id="hook-dialog" class="hook-dialog" aria-labelledby="hook-dialog-title" aria-describedby="hook-dialog-desc">
+    <form method="dialog">
+      <div class="hd-head">
+        <span class="hd-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg>
+        </span>
+        <div>
+          <h2 id="hook-dialog-title">Proyecto preparado para el render</h2>
+          <p id="hook-dialog-desc" class="hd-sub">Para que <code>hyperframes render</code> aplique tus ediciones, el Studio hizo estos cambios en <strong id="hook-dialog-project"></strong>:</p>
+        </div>
+      </div>
+      <ul id="hook-dialog-list" class="hd-list"></ul>
+      <div class="hd-foot">
+        <span class="hd-note">Revísalos antes de hacer commit.</span>
+        <button type="submit" class="hd-btn" autofocus>Entendido</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="export-dialog" class="hook-dialog export-dialog" closedby="any" aria-labelledby="export-dialog-title">
+    <form id="export-form">
+      <div class="hd-head">
+        <span class="hd-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </span>
+        <div>
+          <h2 id="export-dialog-title">Exportar imagen de esta escena</h2>
+          <p class="hd-sub">Guarda el fotograma actual (<strong id="exp-time-label">0.00s</strong>) con tus ediciones aplicadas en la carpeta de salida del proyecto.</p>
+        </div>
+      </div>
+
+      <div class="exp-fields">
+        <div class="exp-presets" role="group" aria-label="Tamaños rápidos">
+          <button type="button" class="mini-btn" data-exp-size="1080x1920">Reel 9:16</button>
+          <button type="button" class="mini-btn" data-exp-size="1080x1350">Carrusel 4:5</button>
+          <button type="button" class="mini-btn" data-exp-size="1080x1080">1:1</button>
+          <button type="button" class="mini-btn" data-exp-size="1200x630">OG 1200×630</button>
+          <button type="button" class="mini-btn" data-exp-size="1920x1080">16:9</button>
+        </div>
+
+        <div class="grid-3">
+          <label class="field">
+            <span>Ancho (px)</span>
+            <input id="exp-width" type="number" min="200" max="4096" step="2" value="1080" class="ctrl" required />
+          </label>
+          <label class="field">
+            <span>Alto (px)</span>
+            <input id="exp-height" type="number" min="200" max="4096" step="2" value="1920" class="ctrl" required />
+          </label>
+          <label class="field">
+            <span>Formato</span>
+            <select id="exp-format" class="ctrl">
+              <option value="png">PNG (sin pérdida)</option>
+              <option value="jpg">JPG (92% · IG/Web)</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Nombre del archivo (sin extensión)</span>
+          <input id="exp-filename" type="text" class="ctrl" placeholder="portada-01" autocomplete="off" />
+        </label>
+
+        <div id="exp-result" class="exp-result" hidden>
+          <img id="exp-preview" class="exp-preview" alt="Vista previa exportada" />
+          <div class="exp-result-meta">
+            <div id="exp-result-path" class="hd-file"></div>
+            <div id="exp-result-info" class="hd-why"></div>
+            <a id="exp-download-link" class="mini-btn mini-teal" download>Descargar archivo</a>
+          </div>
+        </div>
+        <p id="exp-error" class="exp-error" role="alert" hidden></p>
+      </div>
+
+      <div class="hd-foot">
+        <button type="button" id="exp-apply-canvas" class="mini-btn" title="Cambiar también el lienzo del editor a este tamaño">Aplicar al lienzo</button>
+        <div class="exp-actions">
+          <button type="button" id="exp-cancel" class="tb-btn">Cerrar</button>
+          <button type="submit" id="exp-submit" class="hd-btn" autofocus>Exportar imagen</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="sr-live" class="visually-hidden" aria-live="polite"></div>
+  <script src="/studio.js"></script>
+</body>
+</html>
